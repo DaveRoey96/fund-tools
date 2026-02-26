@@ -1,0 +1,23 @@
+{
+  "name": "fund-backtest-frontend",
+  "version": "1.0.0",
+  "description": "基金组合回测工具前端",
+  "main": "src/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "serve": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.3.4",
+    "vue-router": "^4.2.5",
+    "echarts": "^5.4.3",
+    "axios": "^1.6.0",
+    "element-plus": "^2.4.2",
+    "@element-plus/icons-vue": "^2.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^4.4.0",
+    "vite": "^4.5.0"
+  }
+}
