@@ -1,30 +1,34 @@
-# 基金组合回测工具
+# 基金工具
 
-一个基于Go和Vue的基金投资组合回测分析工具，支持组合构建、历史回测、收益分析和可视化展示。
+一个基于 Go 和 Vue 的基金投资组合回测分析工具，支持组合构建、历史回测、收益分析和可视化展示。
 
 ## 功能特性
 
 ### 核心功能
 - ✅ **组合管理**: 创建和管理多个基金投资组合
-- ✅ **权重配置**: 支持按比例添加基金建立组合
+- ✅ **自由组合**: 按比例添加基金建立组合
+- ✅ **资产配置组合**: 按大类资产（股票/债券/现金/黄金）配置，每类下可添加多只基金
 - ✅ **历史回测**: 根据历史时间进行组合回测分析
 - ✅ **定期平衡**: 支持季度/半年/年度平衡配比
-- ✅ **数据源**: 集成专业基金数据API
-- ✅ **图表展示**: 使用ECharts展示回测结果
-- ✅ **指数对比**: 支持沪深300等主流指数对比
+- ✅ **组合复制**: 复制现有组合进行修改对比
+- ✅ **基金数据**: 搜索、查看基金详细信息、净值走势
+- ✅ **图表展示**: 使用 ECharts 展示回测结果
+- ✅ **指数对比**: 支持沪深 300 等主流指数对比
 - ✅ **收益贡献**: 计算各基金在组合中的收益贡献占比
-- ✅ **数据持久化**: 使用GORM+SQLite存储数据
+- ✅ **数据持久化**: 使用 GORM + SQLite 存储数据
+- ✅ **单文件部署**: 前端后端打包成单一可执行文件
 
 ### 技术栈
+
 **后端**:
 - Go 1.21
-- Gin (Web框架)
-- GORM (ORM框架)
+- Gin (Web 框架)
+- GORM (ORM 框架)
 - SQLite (数据库)
 
 **前端**:
 - Vue 3
-- Element Plus (UI组件库)
+- Element Plus (UI 组件库)
 - ECharts (图表库)
 - Vite (构建工具)
 
@@ -44,141 +48,145 @@ npm install
 ### 2. 启动开发环境
 
 ```bash
-# 启动后端服务
+# 终端1: 启动后端服务
 cd cmd/server
 go run main.go
 
-# 启动前端开发服务器
+# 终端2: 启动前端开发服务器
 cd web
 npm run dev
 ```
 
-后端服务将运行在 `http://localhost:8080`
-前端服务将运行在 `http://localhost:3000`
+后端服务运行在 `http://localhost:8087`
+前端服务运行在 `http://localhost:3000`
 
 ### 3. 生产环境部署
 
+#### 方式一：使用 Make（推荐）
+
 ```bash
-# 构建前端
+# 构建完整应用（前端+后端打包成单一文件）
+make build
+
+# 启动服务
+make run
+```
+
+#### 方式二：手动构建
+
+```bash
+# 1. 构建前端
 cd web
 npm run build
 
-# 启动后端服务
+# 2. 复制前端文件
+mkdir -p cmd/server/web_dist
+cp -r web/dist/* cmd/server/web_dist/
+
+# 3. 构建后端
 cd cmd/server
-go run main.go
+go build -o ../../fund-server.exe .
+
+# 4. 启动
+cd ../..
+./fund-server.exe
 ```
 
-构建后的前端文件位于 `web/dist` 目录，后端会自动提供静态文件服务。
+构建后的 `fund-server.exe` 是单一可执行文件（约 23MB），双击即可运行。
 
 ## 使用说明
 
-### 创建投资组合
-1. 在首页点击"创建组合"
-2. 输入组合名称和描述
-3. 保存组合
+### 投资组合
 
-### 添加基金持仓
-1. 进入组合详情页
-2. 点击"添加基金"
-3. 选择基金代码、权重比例和再平衡频率
-4. 保存持仓
+支持两种组合类型：
+- **自由组合**: 随意选择基金，设置每只基金的比例
+- **资产配置组合**: 按大类资产配置（股票/债券/现金/黄金），每类下可添加多只基金
 
-### 执行回测
-1. 进入组合详情页
-2. 点击"回测"按钮
-3. 设置回测参数（时间范围、初始资金、基准指数）
-4. 执行回测分析
-5. 查看结果图表和指标
+### 基金数据
 
-### 参数说明
+- 搜索基金代码或名称
+- 查看基金详细信息（基金公司、托管人、经理、费率等）
+- 查看净值走势图（支持 1月/3月/6月/1年/3年/全部）
 
-**组合权重**:
-- 支持任意比例分配
-- 总和应等于100%（1.0）
-- 支持小数精度（0.01）
+### 回测分析
 
-**再平衡频率**:
-- Quarterly（季度）：每季度末调整
-- Semiannual（半年）：每半年末调整
-- Annual（年度）：每年末调整
+1. 选择组合，设置初始资金
+2. 选择回测时间范围和基准指数
+3. 执行回测，查看收益率、波动率、夏普比率等指标
+4. 查看收益走势图和基金贡献度
 
-**支持的基准指数**:
-- 000300 沪深300
-- 000001 上证指数
-- 399006 创业板指
+## API 接口
 
-## API接口
-
-### 投资组合接口
+### 投资组合
 - `POST /api/v1/portfolios` - 创建组合
 - `GET /api/v1/portfolios` - 获取组合列表
 - `GET /api/v1/portfolios/:id` - 获取组合详情
 - `PUT /api/v1/portfolios/:id` - 更新组合
 - `DELETE /api/v1/portfolios/:id` - 删除组合
+- `POST /api/v1/portfolios/:id/copy` - 复制组合
 
-### 持仓管理接口
-- `POST /api/v1/portfolios/:portfolio_id/positions` - 添加持仓
+### 持仓管理（自由组合）
+- `POST /api/v1/portfolios/:id/positions` - 添加持仓
 - `PUT /api/v1/portfolios/positions/:position_id` - 更新持仓
 - `DELETE /api/v1/portfolios/positions/:position_id` - 删除持仓
 
-### 回测接口
-- `POST /api/v1/backtest/run` - 执行回测
-- `GET /api/v1/backtest/history/:portfolio_id` - 获取回测历史
+### 资产配置（资产配置组合）
+- `POST /api/v1/portfolios/:id/assets` - 添加资产大类
+- `PUT /api/v1/portfolios/assets/:asset_id` - 更新资产
+- `DELETE /api/v1/portfolios/assets/:asset_id` - 删除资产
+- `POST /api/v1/portfolios/assets/:asset_id/funds` - 添加基金
+- `PUT /api/v1/portfolios/asset-funds/:fund_id` - 更新基金
+- `DELETE /api/v1/portfolios/asset-funds/:fund_id` - 删除基金
 
-### 数据接口
+### 回测
+- `POST /api/v1/backtest/run` - 执行回测
+- `GET /api/v1/backtest/history/:id` - 获取回测历史
+
+### 基金数据
+- `GET /api/v1/funds/search?keyword=xxx` - 搜索基金
 - `GET /api/v1/funds/popular` - 获取热门基金
 - `GET /api/v1/funds/:code` - 获取基金信息
 - `GET /api/v1/funds/:code/nav` - 获取基金净值历史
+
+### 指数数据
 - `GET /api/v1/indexes/:code/nav` - 获取指数历史数据
 
-## 数据库设计
+## 项目结构
 
-### 核心数据表
-- **funds** - 基金基本信息
-- **fund_navs** - 基金净值数据
-- **portfolios** - 投资组合
-- **positions** - 组合持仓
-- **backtests** - 回测记录
-- **backtest_results** - 回测结果
-- **indexes** - 指数信息
-- **index_navs** - 指数净值数据
-
-## 开发指南
-
-### 项目结构
 ```
-aip-tools/
-├── cmd/server/          # 后端主程序
+fund-tools/
+├── cmd/server/           # 后端主程序
+│   ├── main.go          # 入口文件
+│   ├── web_dist/       # 嵌入的前端文件
+│   └── fund_backtest.db # SQLite 数据库
 ├── internal/            # 内部包
 │   ├── models/         # 数据模型
 │   ├── services/       # 业务服务
-│   ├── handlers/       # API处理器
-│   └── utils/          # 工具函数
+│   └── handlers/       # API 处理器
 ├── pkg/                # 公共包
-│   ├── fundapi/       # 基金数据API
-│   ├── backtest/      # 回测引擎
-│   └── charts/        # 图表生成
-├── web/               # 前端项目
-│   ├── src/          # 源代码
-│   ├── public/       # 静态资源
+│   ├── fundapi/        # 基金数据 API
+│   ├── backtest/       # 回测引擎
+│   └── aktools/        # 东方财富数据
+├── web/                # 前端项目
+│   ├── src/           # 源代码
 │   └── dist/         # 构建输出
-└── go.mod            # Go模块文件
+├── Makefile           # 构建脚本
+└── fund-server.exe    # 打包后的可执行文件
 ```
 
-### 环境变量
-创建 `.env` 文件配置环境变量：
+## 环境变量
+
+创建 `.env` 文件配置环境变量（可选）：
 ```env
-PORT=8080
+PORT=8087
 GIN_MODE=release
-DB_PATH=fund_backtest.db
 ```
 
 ## 注意事项
 
-1. **数据源**: 当前使用模拟数据，实际部署时需要集成真实的基金数据API
-2. **性能**: 大量历史数据回测可能需要较长时间
+1. **数据源**: 基金数据来自天天基金网
+2. **风险提示**: 投资有风险，回测结果不保证未来表现
 3. **精度**: 计算结果可能存在微小误差，仅供参考
-4. **风险**: 投资有风险，回测结果不保证未来表现
 
 ## 许可证
 

@@ -3,6 +3,7 @@ package main
 import (
 	"aip-tools/internal/handlers"
 	"aip-tools/internal/models"
+	"embed"
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"
 	"github.com/joho/godotenv"
@@ -12,6 +13,9 @@ import (
 	"path/filepath"
 	"strings"
 )
+
+//go:embed web_dist
+var staticFiles embed.FS
 
 func main() {
 	// 加载环境变量
@@ -142,12 +146,44 @@ func initRouter(db *gorm.DB) *gin.Engine {
 		}
 	}
 
-	// 静态文件服务（前端）
-	router.Static("/static", "./web/dist")
-	router.NoRoute(func(c *gin.Context) {
-		if !strings.HasPrefix(c.Request.URL.Path, "/api") {
-			c.File("./web/dist/index.html")
+	// 静态文件服务（前端）- 使用嵌入的文件系统
+	router.Use(func(c *gin.Context) {
+		if strings.HasPrefix(c.Request.URL.Path, "/api") {
+			c.Next()
+			return
 		}
+
+		// 尝试从嵌入文件服务
+		path := c.Request.URL.Path
+		if path == "/" {
+			path = "/index.html"
+		}
+
+		staticPath := "web_dist" + path
+		content, err := staticFiles.ReadFile(staticPath)
+		if err == nil {
+			if strings.HasSuffix(path, ".html") {
+				c.Header("Content-Type", "text/html; charset=utf-8")
+			} else if strings.HasSuffix(path, ".js") {
+				c.Header("Content-Type", "application/javascript; charset=utf-8")
+			} else if strings.HasSuffix(path, ".css") {
+				c.Header("Content-Type", "text/css; charset=utf-8")
+			}
+			c.Data(200, "", content)
+			c.Abort()
+			return
+		}
+
+		// 回退到 index.html (SPA)
+		indexContent, err := staticFiles.ReadFile("web_dist/index.html")
+		if err == nil {
+			c.Header("Content-Type", "text/html; charset=utf-8")
+			c.Data(200, "", indexContent)
+			c.Abort()
+			return
+		}
+
+		c.Next()
 	})
 
 	return router

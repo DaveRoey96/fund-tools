@@ -85,10 +85,15 @@ node_modules
 *.dll
 *.so
 *.dylib
+fund-server.exe
 
 # Database
 *.db
 *.sqlite
+cmd/server/*.db
+
+# Embedded frontend (rebuilt each time)
+cmd/server/web_dist/
 
 # Logs
 *.log
